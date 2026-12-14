@@ -18,7 +18,6 @@
       --accent: #ef4444;
       --accent-dark: #dc2626;
       --ok: #22c55e;
-      --warn: #f59e0b;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -33,14 +32,13 @@
       top: 0;
       z-index: 20;
       background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .brand { font-weight: 800; font-size: 17px; letter-spacing: 0.4px; }
+    .brand { font-weight: 800; font-size: 17px; }
     .brand span { color: var(--accent); }
     .status { font-size: 12px; color: var(--ok); display: flex; align-items: center; gap: 6px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
@@ -65,7 +63,7 @@
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-wrap input { padding-right: 72px; }
+    .pass-wrap input { padding-right: 76px; }
     .eye-btn {
       position: absolute;
       right: 8px;
@@ -76,7 +74,6 @@
       padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
     }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn {
@@ -86,12 +83,10 @@
       padding: 12px;
       font-size: 15px;
       font-weight: 700;
-      cursor: pointer;
       margin-top: 12px;
       background: var(--accent);
       color: #fff;
     }
-    .btn:active { background: var(--accent-dark); transform: scale(0.99); }
     .btn-sec { background: #334155; color: #fff; margin-top: 8px; }
     .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin: 0; border-radius: 8px; }
     .tabs {
@@ -110,5 +105,322 @@
       display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
     .tab.active { color: var(--accent); }
-    .badge {
-      display: inline-block; padding: 3px 8
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-porositur { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .b-mberritur { background: rgba(59,130,246,0.18); color: #60a5fa; }
+    .b-montuar { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 700; font-size: 16px; }
+    .item-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .item-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .login-box { max-width: 380px; margin: 70px auto; padding: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat b { font-size: 20px; display: block; }
+    .stat span { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="login-box card">
+    <div style="text-align:center; margin-bottom:14px;">
+      <div class="brand" style="font-size:21px;">LUANI <span>AUTO LLAMARIST</span></div>
+      <div style="font-size:13px; color:var(--muted); margin-top:4px;">Menaxhimi i Pjesëve &amp; Vetura</div>
+    </div>
+    <label>Emri i Stafit</label>
+    <input id="staffName" type="text" placeholder="p.sh. Luan, Leon" autocomplete="off" />
+    <label>Fjalëkalimi</label>
+    <div class="pass-wrap">
+      <input id="staffPass" type="password" placeholder="Shkruaj fjalëkalimin" autocapitalize="none" autocorrect="off" />
+      <button type="button" class="eye-btn" id="eyeBtn" onclick="togglePass()">👁 Shiko</button>
+    </div>
+    <button type="button" class="btn" id="loginBtn" onclick="doLogin()">Hyr në Sistem</button>
+    <div id="loginErr" style="color:#f87171; font-size:13px; font-weight:600; margin-top:10px; text-align:center; min-height:18px;"></div>
+  </div>
+
+  <div id="appScreen" class="hidden">
+    <header>
+      <div>
+        <div class="brand">LUANI <span>AUTO</span></div>
+        <div id="userBadge" style="font-size:11px; color:var(--muted);"></div>
+      </div>
+      <div class="status"><span class="dot" id="syncDot"></span><span id="syncText">Online</span></div>
+    </header>
+
+    <div class="container">
+      <div id="tabLista">
+        <div class="stats">
+          <div class="stat"><b id="stTotal">0</b><span>Gjithsej</span></div>
+          <div class="stat"><b id="stPending" style="color:#fbbf24;">0</b><span>Në Pritje</span></div>
+          <div class="stat"><b id="stDone" style="color:#4ade80;">0</b><span>Të Montuara</span></div>
+        </div>
+        <input id="searchBox" type="search" placeholder="Kërko veturën, pjesën, klientin ose VIN..." oninput="renderList()" style="margin-bottom:10px;" />
+        <div style="display:flex; gap:6px; margin-bottom:12px; overflow-x:auto;">
+          <button class="btn btn-sm" id="fAll" onclick="setFilter('all')">Të gjitha</button>
+          <button class="btn btn-sm btn-sec" id="fPor" onclick="setFilter('Porositur')">Porositur</button>
+          <button class="btn btn-sm btn-sec" id="fMbe" onclick="setFilter('Mbërritur')">Mbërritur</button>
+          <button class="btn btn-sm btn-sec" id="fMon" onclick="setFilter('Montuar')">Montuar</button>
+        </div>
+        <div id="partsList"></div>
+      </div>
+
+      <div id="tabShto" class="hidden">
+        <div class="card">
+          <div style="font-weight:700; font-size:16px; margin-bottom:6px;">Regjistro Pjesë të Re</div>
+          <label>Vetura (Marka / Modeli / Viti) *</label>
+          <input id="fCar" type="text" placeholder="p.sh. Audi A6 C7 2016" />
+          <div class="row">
+            <div>
+              <label>Klienti / Targa</label>
+              <input id="fClient" type="text" placeholder="p.sh. 03-456-AB" />
+            </div>
+            <div>
+              <label>Kodi / VIN (opsionale)</label>
+              <input id="fCode" type="text" placeholder="Nr. pjesës / shasisë" />
+            </div>
+          </div>
+          <label>Pjesa e Kërkuar *</label>
+          <input id="fPart" type="text" placeholder="p.sh. Parakolp i përparmë S-Line + Far majtas" />
+          <div class="row">
+            <div>
+              <label>Statusi</label>
+              <select id="fStatus">
+                <option value="Porositur">Porositur</option>
+                <option value="Mbërritur">Mbërritur në punëtori</option>
+                <option value="Montuar">Montuar</option>
+              </select>
+            </div>
+            <div>
+              <label>Çmimi (€)</label>
+              <input id="fPrice" type="number" inputmode="decimal" placeholder="0.00" />
+            </div>
+          </div>
+          <label>Furnitori / Shënim</label>
+          <textarea id="fNote" rows="2" placeholder="Ku është porositur, ngjyra, etj."></textarea>
+          <button class="btn" onclick="addPart()">Ruaj Pjesën</button>
+        </div>
+      </div>
+
+      <div id="tabSet" class="hidden">
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:8px;">Cilësimet e Punëtorisë</div>
+          <label>Ndrysho Fjalëkalimin e Stafit</label>
+          <input id="newPassInput" type="text" placeholder="Fjalëkalimi i ri" />
+          <button class="btn" onclick="changePass()">Përditëso Fjalëkalimin</button>
+          <button class="btn btn-sec" onclick="doLogout()">Dil nga Llogaria</button>
+        </div>
+        <div class="card" style="font-size:12px; color:var(--muted);">
+          LUANI AUTO LLAMARIST • Pejë<br/>
+          Të dhënat sinkronizohen automatikisht në të gjitha pajisjet e stafit.
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" id="navLista" onclick="switchTab('Lista')">📋<span>Pjesët</span></button>
+      <button class="tab" id="navShto" onclick="switchTab('Shto')">➕<span>Shto Pjesë</span></button>
+      <button class="tab" id="navSet" onclick="switchTab('Set')">⚙️<span>Cilësime</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const DB_BASE = "https://luani-auto-default-rtdb.europe-west1.firebasedatabase.app/luani_staf_9842";
+    const DEFAULT_PASS = "luani2027";
+    let currentFilter = "all";
+    let partsData = {};
+    let staffPassword = String(localStorage.getItem("luani_pass") || DEFAULT_PASS);
+
+    function togglePass() {
+      const inp = document.getElementById("staffPass");
+      const btn = document.getElementById("eyeBtn");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "🙈 Fshih";
+      } else {
+        inp.type = "password";
+        btn.textContent = "👁 Shiko";
+      }
+    }
+
+    function checkSession() {
+      const user = localStorage.getItem("luani_user");
+      if (user) {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+        document.getElementById("userBadge").textContent = "Stafi: " + user;
+        loadRemoteConfig();
+        fetchParts();
+        setInterval(fetchParts, 8000);
+      }
+    }
+
+    async function loadRemoteConfig() {
+      try {
+        const res = await fetch(DB_BASE + "/config/pass.json");
+        if (!res.ok) return;
+        const remotePass = await res.json();
+        if (remotePass !== null && remotePass !== undefined && String(remotePass).trim() !== "") {
+          staffPassword = String(remotePass).trim();
+          localStorage.setItem("luani_pass", staffPassword);
+        }
+      } catch (e) {}
+    }
+
+    async function doLogin() {
+      const name = document.getElementById("staffName").value.trim();
+      const pass = document.getElementById("staffPass").value.trim();
+      const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("loginBtn");
+
+      errEl.textContent = "";
+      if (!name) { errEl.textContent = "Shkruaj emrin tënd te fusha e parë."; return; }
+      if (!pass) { errEl.textContent = "Shkruaj fjalëkalimin."; return; }
+
+      btn.textContent = "Duke verifikuar...";
+      await loadRemoteConfig();
+      btn.textContent = "Hyr në Sistem";
+
+      if (pass.toLowerCase() !== staffPassword.toLowerCase() && pass.toLowerCase() !== DEFAULT_PASS) {
+        errEl.textContent = "❌ Fjalëkalimi është i gabuar! Provo përsëri.";
+        return;
+      }
+
+      localStorage.setItem("luani_user", name);
+      checkSession();
+    }
+
+    function doLogout() {
+      localStorage.removeItem("luani_user");
+      location.reload();
+    }
+
+    async function changePass() {
+      const np = document.getElementById("newPassInput").value.trim();
+      if (np.length < 4) return alert("Fjalëkalimi duhet të ketë të paktën 4 karaktere.");
+      await fetch(DB_BASE + "/config/pass.json", { method: "PUT", body: JSON.stringify(np) });
+      staffPassword = np;
+      localStorage.setItem("luani_pass", np);
+      document.getElementById("newPassInput").value = "";
+      alert("Fjalëkalimi u ndryshua për të gjithë stafin!");
+    }
+
+    function switchTab(t) {
+      ["Lista", "Shto", "Set"].forEach(x => {
+        document.getElementById("tab" + x).classList.toggle("hidden", x !== t);
+        document.getElementById("nav" + x).classList.toggle("active", x === t);
+      });
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.getElementById("fAll").className = "btn btn-sm " + (f === "all" ? "" : "btn-sec");
+      document.getElementById("fPor").className = "btn btn-sm " + (f === "Porositur" ? "" : "btn-sec");
+      document.getElementById("fMbe").className = "btn btn-sm " + (f === "Mbërritur" ? "" : "btn-sec");
+      document.getElementById("fMon").className = "btn btn-sm " + (f === "Montuar" ? "" : "btn-sec");
+      renderList();
+    }
+
+    async function fetchParts() {
+      try {
+        const res = await fetch(DB_BASE + "/parts.json");
+        const data = await res.json();
+        partsData = data || {};
+        localStorage.setItem("luani_cache", JSON.stringify(partsData));
+        document.getElementById("syncDot").style.background = "#22c55e";
+        document.getElementById("syncText").textContent = "Online";
+      } catch (e) {
+        partsData = JSON.parse(localStorage.getItem("luani_cache") || "{}");
+        document.getElementById("syncDot").style.background = "#f59e0b";
+        document.getElementById("syncText").textContent = "Offline";
+      }
+      renderList();
+    }
+
+    async function addPart() {
+      const car = document.getElementById("fCar").value.trim();
+      const part = document.getElementById("fPart").value.trim();
+      if (!car || !part) return alert("Plotëso Veturën dhe Pjesën!");
+      const item = {
+        car,
+        client: document.getElementById("fClient").value.trim(),
+        code: document.getElementById("fCode").value.trim(),
+        part,
+        status: document.getElementById("fStatus").value,
+        price: document.getElementById("fPrice").value.trim(),
+        note: document.getElementById("fNote").value.trim(),
+        by: localStorage.getItem("luani_user") || "Staf",
+        ts: Date.now()
+      };
+      await fetch(DB_BASE + "/parts.json", { method: "POST", body: JSON.stringify(item) });
+      ["fCar", "fClient", "fCode", "fPart", "fPrice", "fNote"].forEach(id => document.getElementById(id).value = "");
+      switchTab("Lista");
+      fetchParts();
+    }
+
+    async function updateStatus(id, status) {
+      await fetch(`${DB_BASE}/parts/${id}/status.json`, { method: "PUT", body: JSON.stringify(status) });
+      fetchParts();
+    }
+
+    async function deletePart(id) {
+      if (!confirm("A je i sigurt që do ta fshish këtë pjesë?")) return;
+      await fetch(`${DB_BASE}/parts/${id}.json`, { method: "DELETE" });
+      fetchParts();
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchBox").value.toLowerCase();
+      const entries = Object.entries(partsData).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+      document.getElementById("stTotal").textContent = entries.length;
+      document.getElementById("stPending").textContent = entries.filter(([, v]) => v.status !== "Montuar").length;
+      document.getElementById("stDone").textContent = entries.filter(([, v]) => v.status === "Montuar").length;
+
+      const filtered = entries.filter(([, v]) => {
+        if (currentFilter !== "all" && v.status !== currentFilter) return false;
+        const hay = `${v.car} ${v.part} ${v.client} ${v.code} ${v.note}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const listEl = document.getElementById("partsList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nuk u gjet asnjë pjesë.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(([id, v]) => {
+        const bClass = v.status === "Montuar" ? "b-montuar" : (v.status === "Mbërritur" ? "b-mberritur" : "b-porositur");
+        return `
+          <div class="card">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${esc(v.car)}</div>
+                <div style="font-weight:600; color:#e2e8f0; margin-top:2px;">${esc(v.part)}</div>
+              </div>
+              <span class="badge ${bClass}">${esc(v.status)}</span>
+            </div>
+            <div class="item-sub">
+              ${v.client ? "Klienti/Targa: <b>" + esc(v.client) + "</b> • " : ""}
+              ${v.code ? "Kodi: <b>" + esc(v.code) + "</b> • " : ""}
+              ${v.price ? "Çmimi: <b>" + esc(v.price) + "€</b>" : ""}
+            </div>
+            ${v.note ? `<div class="item-sub" style="margin-top:4px;">📝 ${esc(v.note)}</div>` : ""}
+            <div class="item-sub" style="font-size:11px; margin-top:4px;">Shtuar nga: ${esc(v.by || "Staf")}</div>
+            <div class="item-actions">
+              ${v.status !== "Mbërritur" ? `<button class="btn btn-sm btn-sec" onclick="updateStatus('${id}','Mbërritur')">📦 Mbërriti</button>` : ""}
+              ${v.status !== "Montuar" ? `<button class="btn btn-sm btn-sec" onclick="updateStatus('${id}','Montuar')">✅ U Montua</button>` : ""}
+              <button class="btn btn-sm btn-sec" style="color:#f87171;" onclick="deletePart('${id}')">🗑 Fshi</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
