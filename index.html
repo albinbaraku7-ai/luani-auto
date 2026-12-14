@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LUANI AUTO" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>LUANI AUTO LLAMARIST</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-dark: #dc2626;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-weight: 800; font-size: 17px; letter-spacing: 0.4px; }
+    .brand span { color: var(--accent); }
+    .status { font-size: 12px; color: var(--ok); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn:active { background: var(--accent-dark); transform: scale(0.99); }
+    .btn-sec { background: #334155; color: #fff; margin-top: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin: 0; border-radius: 8px; }
+    .tabs {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #0b1120;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .tab {
+      background: none; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .tab.active { color: var(--accent); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .b-porositur { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .b-mberritur { background: rgba(59,130,246,0.18); color: #60a5fa; }
+    .b-montuar { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 700; font-size: 16px; }
+    .item-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .item-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .login-box { max-width: 380px; margin: 70px auto; padding: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat b { font-size: 20px; display: block; }
+    .stat span { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginScreen" class="login-box card">
+    <div style="text-align:center; margin-bottom:14px;">
+      <div class="brand" style="font-size:21px;">LUANI <span>AUTO LLAMARIST</span></div>
+      <div style="font-size:13px; color:var(--muted); margin-top:4px;">Menaxhimi i Pjesëve &amp; Vetura</div>
+    </div>
+    <label>Emri i Stafit</label>
+    <input id="staffName" type="text" placeholder="p.sh. Albin" />
+    <label>Fjalëkalimi</label>
+    <input id="staffPass" type="password" placeholder="Fjalëkalimi i punëtorisë" />
+    <button class="btn" onclick="doLogin()">Hyr në Sistem</button>
+    <div id="loginErr" style="color:#f87171; font-size:13px; margin-top:8px; text-align:center;"></div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" class="hidden">
+    <header>
+      <div>
+        <div class="brand">LUANI <span>AUTO</span></div>
+        <div id="userBadge" style="font-size:11px; color:var(--muted);"></div>
+      </div>
+      <div class="status"><span class="dot" id="syncDot"></span><span id="syncText">Online</span></div>
+    </header>
+
+    <div class="container">
+      <!-- TAB 1: LISTA -->
+      <div id="tabLista">
+        <div class="stats">
+          <div class="stat"><b id="stTotal">0</b><span>Gjithsej</span></div>
+          <div class="stat"><b id="stPending" style="color:#fbbf24;">0</b><span>Në Pritje</span></div>
+          <div class="stat"><b id="stDone" style="color:#4ade80;">0</b><span>Të Montuara</span></div>
+        </div>
+
+        <input id="searchBox" type="search" placeholder="Kërko veturën, pjesën, klientin ose VIN..." oninput="renderList()" style="margin-bottom:10px;" />
+
+        <div style="display:flex; gap:6px; margin-bottom:12px; overflow-x:auto;">
+          <button class="btn btn-sm" id="fAll" onclick="setFilter('all')">Të gjitha</button>
+          <button class="btn btn-sm btn-sec" id="fPor" onclick="setFilter('Porositur')">Porositur</button>
+          <button class="btn btn-sm btn-sec" id="fMbe" onclick="setFilter('Mbërritur')">Mbërritur</button>
+          <button class="btn btn-sm btn-sec" id="fMon" onclick="setFilter('Montuar')">Montuar</button>
+        </div>
+
+        <div id="partsList"></div>
+      </div>
+
+      <!-- TAB 2: SHTO PJESE -->
+      <div id="tabShto" class="hidden">
+        <div class="card">
+          <div style="font-weight:700; font-size:16px; margin-bottom:6px;">Regjistro Pjesë të Re</div>
+          <label>Vetura (Marka / Modeli / Viti) *</label>
+          <input id="fCar" type="text" placeholder="p.sh. Audi A6 C7 2016" />
+
+          <div class="row">
+            <div>
+              <label>Klienti / Targa</label>
+              <input id="fClient" type="text" placeholder="p.sh. 03-456-AB" />
+            </div>
+            <div>
+              <label>Kodi / VIN (opsionale)</label>
+              <input id="fCode" type="text" placeholder="Nr. pjesës / shasisë" />
+            </div>
+          </div>
+
+          <label>Pjesa e Kërkuar *</label>
+          <input id="fPart" type="text" placeholder="p.sh. Parakolp i përparmë S-Line + Far majtas" />
+
+          <div class="row">
+            <div>
+              <label>Statusi</label>
+              <select id="fStatus">
+                <option value="Porositur">Porositur</option>
+                <option value="Mbërritur">Mbërritur në punëtori</option>
+                <option value="Montuar">Montuar</option>
+              </select>
+            </div>
+            <div>
+              <label>Çmimi (€)</label>
+              <input id="fPrice" type="number" inputmode="decimal" placeholder="0.00" />
+            </div>
